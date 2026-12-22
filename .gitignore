@@ -1,0 +1,20 @@
+# Unreal Engine Plugin build & local artifacts
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+
+# IDE / OS files
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj*
+*.suo
+*.user
+.DS_Store
+Thumbs.db
+
+# Temporary / backup report files
+*.bak
+*.tmp

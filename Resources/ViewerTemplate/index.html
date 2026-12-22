@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="wcw-plugin-version" content="__WCW_PLUGIN_STAMP__" />
+<title>WCW Package Size Tracker — Viewer v{ver}</title>
+<style>
+  :root {
+    --bg: #0f131a;
+    --panel: #161c26;
+    --panel-alt: #1c2431;
+    --border: #2a3446;
+    --text: #e4e9f2;
+    --muted: #8d9ab0;
+    --accent: #4da3ff;
+    --inc: #ff6b6b;
+    --dec: #4cd97b;
+    --warn: #ffb84d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", "Microsoft YaHei", "Malgun Gothic", sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #223047;
+    color: var(--accent);
+    border: 1px solid #324a6e;
+  }
+  .badge.demo {
+    background: #3b2d16;
+    color: var(--warn);
+    border-color: #664c1f;
+  }
+  .container {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 14px 18px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    position: relative;
+  }
+  .kpi-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .chunk-popover {
+    position: absolute;
+    top: 34px;
+    right: 10px;
+    background: #131924;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 10px;
+    z-index: 500;
+    min-width: 220px;
+    max-height: 260px;
+    overflow-y: auto;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    display: none;
+  }
+  .chunk-popover.open { display: block; }
+  .chunk-check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .budget-bar-track {
+    width: 100%;
+    height: 4px;
+    background: #232d3f;
+    border-radius: 2px;
+    margin-top: 5px;
+    overflow: hidden;
+    display: none;
+  }
+  .budget-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+  .warn-text { color: var(--warn); font-weight: 600; }
+  .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-val { font-size: 19px; font-weight: 700; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tabs {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 5px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn.active {
+    background: #223552;
+    color: #fff;
+    font-weight: 600;
+  }
+  select, input[type="text"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .lang-select {
+    border-color: #354a6b;
+    background: #141d2b;
+    font-weight: 600;
+  }
+  .btn-sm {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.active-filter {
+    background: #243b5c;
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 270px;
+  }
+  canvas#historyChart {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(15, 19, 26, 0.96);
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: 11px;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    min-width: 210px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th, td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #222b3a;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    background: #131821;
+    color: var(--muted);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:hover td { background: rgba(77, 163, 255, 0.06); }
+  tr.sub-row td { background: #131822; color: #c6d0e0; }
+  tr.sub-row:hover td { background: rgba(77, 163, 255, 0.09); }
+  .scroll-table {
+    max-height: 360px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .inc { color: var(--inc); font-weight: 600; }
+  .dec { color: var(--dec); font-weight: 600; }
+  .zero { color: var(--muted); }
+  .toggle-caret {
+    display: inline-block;
+    width: 16px;
+    cursor: pointer;
+    color: var(--accent);
+    user-select: none;
+  }
+  .mono {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 11.5px;
+  }
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #213654;
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+  }
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .mode-warn {
+    font-size: 11.5px;
+    color: var(--warn);
+    background: rgba(255, 184, 77, 0.12);
+    border: 1px solid rgba(255, 184, 77, 0.45);
+    border-radius: 4px;
+    padding: 3px 9px;
+    display: none;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>WCW Package Size Tracker</h1>
+    <span class="badge" id="pluginVersionBadge">v__WCW_PLUGIN_VERSION__</span>
+    <span id="dataSourceBadge" class="badge">Loading...</span>
+  </div>
+  <div class="controls-bar">
+    <div class="tabs mode-tabs" id="modeTabs" role="group" aria-label="Measurement Mode">
+      <button class="tab-btn active" data-mode="all" data-i18n="modeAll">All</button>
+      <button class="tab-btn" data-mode="precook" data-i18n="modePreCook">Pre-Cook Est</button>
+      <button class="tab-btn" data-mode="cooked" data-i18n="modeCooked">Cooked Actual</button>
+    </div>
+    <span class="mode-warn" id="crossModeWarn" data-i18n="crossModeWarn">Comparing Pre-Cook Est vs. Cooked Actual</span>
+    <label><span data-i18n="baseLabel">Base:</span> <select id="baseSelect"></select></label>
+    <span>→</span>
+    <label><span data-i18n="targetLabel">Target:</span> <select id="targetSelect"></select></label>
+    <select id="langSelect" class="lang-select" aria-label="Language">
+      <option value="en">EN - English</option>
+      <option value="ja">JA - 日本語</option>
+      <option value="zh">ZH - 简体中文</option>
+      <option value="ko">KO - 한국어</option>
+    </select>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label" data-i18n="kpiTotalLabel">Target Package Size (Staged / Effective)</div>
+      <div class="kpi-val" id="kpiTotal">-</div>
+      <div class="kpi-sub" id="kpiSourceMode">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" data-i18n="kpiDeltaLabel">Delta vs. Base</div>
+      <div class="kpi-val" id="kpiDelta">-</div>
+      <div class="kpi-sub" id="kpiDeltaSub">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label-row">
+        <span class="kpi-label" style="margin-bottom:0;" data-i18n="kpiReqChunksLabel">Initial Required Chunks</span>
+        <button class="btn-sm" id="reqChunksToggleBtn" style="padding:1px 6px;font-size:10.5px;" data-i18n="btnReqSelect">Select</button>
+      </div>
+      <div class="kpi-val" id="kpiChunk0">-</div>
+      <div class="kpi-sub" id="kpiChunkCount">-</div>
+      <div class="budget-bar-track" id="reqBudgetTrack"><div class="budget-bar-fill" id="reqBudgetFill"></div></div>
+      <div class="chunk-popover" id="reqChunksPopover"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" data-i18n="kpiAssetsLabel">Tracked Assets &amp; Files</div>
+      <div class="kpi-val" id="kpiAssets">-</div>
+      <div class="kpi-sub" id="kpiCookedRaw">-</div>
+    </div>
+  </div>
+
+  <!-- Section 1: Stacked History Chart -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title" data-i18n="sec1Title">1. Build Size Trend (Click bar to select comparison)</div>
+      <div class="tabs" id="chartAxisTabs">
+        <button class="tab-btn active" data-axis="byChunk" data-i18n="tabByChunk">By Chunk ID</button>
+        <button class="tab-btn" data-axis="byParentFolder" data-i18n="tabByFolder">By Folder</button>
+        <button class="tab-btn" data-axis="byClass" data-i18n="tabByClass">By Class</button>
+        <button class="tab-btn" data-axis="byContainer" data-i18n="tabByContainer">By Container</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="historyChart"></canvas>
+    </div>
+    <div class="chart-legend" id="chartLegend"></div>
+  </div>
+
+  <!-- Section 2: Summary Diff Table -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title" data-i18n="sec2Title">2. Category &amp; Hierarchy Diff Table</div>
+      <div class="tabs" id="tableAxisTabs">
+        <button class="tab-btn active" data-axis="folderTree" data-i18n="tabFolderTree">Folder Tree (Collapsible)</button>
+        <button class="tab-btn" data-axis="byChunk" data-i18n="tabByChunk">By Chunk ID</button>
+        <button class="tab-btn" data-axis="byClass" data-i18n="tabByClass">By Class</button>
+        <button class="tab-btn" data-axis="byContainer" data-i18n="tabByContainer">By Container</button>
+      </div>
+    </div>
+    <div class="scroll-table">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thCategory">Category / Path / Chunk</th>
+            <th class="num" data-i18n="thBase">Base</th>
+            <th class="num" data-i18n="thTarget">Target</th>
+            <th class="num" data-i18n="thDiff">Diff</th>
+            <th class="num" data-i18n="thDiffPct">Diff %</th>
+            <th style="width:76px; text-align:center;" data-i18n="thFilter">Filter</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 3: Asset Drilldown Diff Table -->
+  <div class="panel" id="sec3Panel">
+    <div class="panel-header">
+      <div class="controls-bar">
+        <span class="panel-title" data-i18n="sec3Title">3. Asset &amp; File Level Drill-down</span>
+        <span id="activeFilterContainer"></span>
+      </div>
+      <div class="controls-bar">
+        <select id="assetChunkFilter"><option value="">All Chunks</option></select>
+        <select id="assetDiffMode">
+          <option value="all" data-i18n="optDiffAll">All Changes &amp; Top Assets</option>
+          <option value="inc" data-i18n="optDiffInc">Increased / Added Only (+)</option>
+          <option value="dec" data-i18n="optDiffDec">Decreased / Removed Only (-)</option>
+        </select>
+        <input type="text" id="assetSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Search path or class..." style="width:225px;" />
+      </div>
+    </div>
+    <div class="scroll-table" style="max-height: 430px;">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thAssetPath">Package Path / File</th>
+            <th data-i18n="thClass">Class</th>
+            <th data-i18n="thChunk">Chunk</th>
+            <th class="num" data-i18n="thBaseShort">Base</th>
+            <th class="num" data-i18n="thTargetShort">Target</th>
+            <th class="num" data-i18n="thDiff">Diff</th>
+            <th style="width:70px; text-align:center;" data-i18n="thCopy">Copy</th>
+          </tr>
+        </thead>
+        <tbody id="assetTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="chartTooltip"></div>
+
+<!-- Load manifest_summary.js directly via script tag (works on file:// without CORS errors) -->
+<script src="./manifest_summary.js"></script>
+
+<script>
+(function() {
+  "use strict";
+
+  const I18N = {
+    en: {
+      pageTitle: "WCW Package Size Tracker — Viewer v{ver}",
+      modeAll: "All",
+      modePreCook: "Pre-Cook Est",
+      modeCooked: "Cooked Actual",
+      tagPreCook: "EST",
+      tagCooked: "COOK",
+      crossModeWarn: "Cross-mode comparison (Pre-Cook Est vs. Cooked Actual)",
+      baseLabel: "Base:",
+      targetLabel: "Target:",
+      badgeRealData: "Loaded ({count} builds)",
+      badgeDemo: "DEMO MODE (manifest_summary.js not found)",
+      demoSourceMode: "Demo Fallback (manifest_summary.js not detected)",
+      kpiTotalLabel: "Target Package Size (Staged / Effective)",
+      kpiDeltaLabel: "Delta vs. Base",
+      kpiDeltaSub: "Base: {base} → Target: {target}",
+      kpiReqChunksLabel: "Initial Required Chunks",
+      btnReqSelect: "Chunks ▾",
+      btnReqReset: "Reset Default",
+      kpiReqSub: "Diff: {diff} | Chunk 0: {c0} ({req}/{total} chunks)",
+      kpiReqBudgetSub: "Budget: {pct}% of {budget} | Diff: {diff}",
+      kpiChunk0Label: "Chunk 0 (Initial / Main Chunk)",
+      kpiChunkCount: "Detected Chunks: {count}",
+      kpiAssetsLabel: "Tracked Assets & Files",
+      kpiCookedRaw: "Raw Cooked Sum: {size}",
+      sec1Title: "① Build Size Trend (Click bar to select comparison)",
+      tabByChunk: "By Chunk ID",
+      tabByFolder: "By Folder",
+      tabByClass: "By Class",
+      tabByContainer: "By Container",
+      tabFolderTree: "Folder Tree (Collapsible)",
+      sec2Title: "② Category & Hierarchy Diff Table",
+      thCategory: "Category / Path / Chunk",
+      thBase: "Base",
+      thTarget: "Target",
+      thBaseShort: "Base",
+      thTargetShort: "Target",
+      thDiff: "Diff",
+      thDiffPct: "Diff %",
+      thFilter: "Filter",
+      btnFilter: "Filter",
+      sec3Title: "③ Asset & File Level Drill-down",
+      optAllChunks: "All Chunks",
+      optDiffAll: "All Changes & Top Assets",
+      optDiffInc: "Increased / Added Only (+)",
+      optDiffDec: "Decreased / Removed Only (-)",
+      searchPlaceholder: "Search path or class...",
+      thAssetPath: "Package Path / File",
+      thClass: "Class",
+      thChunk: "Chunk",
+      thCopy: "Copy",
+      btnCopy: "Copy",
+      btnCopied: "Copied!",
+      others: "Others",
+      total: "Total",
+      filterType_folder: "Subfolder",
+      filterType_parentFolder: "Folder",
+      filterType_cls: "Class",
+      filterType_chunk: "Chunk",
+      errDetailMissing: "Detail file ({file}) was not found.",
+      emptyFilterMatch: "No assets match the current filter (Note: detail_*.js stores Top {cap} assets out of {total}).",
+      emptyModeHistory: "No [{mode}] snapshots recorded yet.",
+      btnFiltered: "Filtered ✓",
+      drillMatchCount: "({shown} / {matched} matched in Top {cap})"
+    },
+    ja: {
+      pageTitle: "WCW Package Size Tracker — ビューア v{ver}",
+      modeAll: "すべて",
+      modePreCook: "Pre-Cook推定",
+      modeCooked: "実Cook実績",
+      tagPreCook: "EST",
+      tagCooked: "COOK",
+      crossModeWarn: "注意: Pre-Cook推定と実Cook実績を横断比較中",
+      baseLabel: "比較元 (Base):",
+      targetLabel: "比較先 (Target):",
+      badgeRealData: "実データ読込済 ({count} builds)",
+      badgeDemo: "DEMO MODE (manifest_summary.js 未生成)",
+      demoSourceMode: "Demo Fallback (manifest_summary.js 未検出)",
+      kpiTotalLabel: "比較先 総パッケージサイズ (Staged / Effective)",
+      kpiDeltaLabel: "前回(比較元)からの増減",
+      kpiDeltaSub: "比較元: {base} → 比較先: {target}",
+      kpiReqChunksLabel: "初回必須チャンク合計 (Initial Required)",
+      btnReqSelect: "対象選択 ▾",
+      btnReqReset: "初期設定に戻す",
+      kpiReqSub: "増減: {diff} | Chunk 0単体: {c0} ({req}/{total} 種)",
+      kpiReqBudgetSub: "予算使用率: {pct}% / {budget} | 増減: {diff}",
+      kpiChunk0Label: "Chunk 0 (初回配信 / メインチャンク)",
+      kpiChunkCount: "検出チャンク区分: {count} 種",
+      kpiAssetsLabel: "集計対象アセット・ファイル数",
+      kpiCookedRaw: "未圧縮/Cook生合計: {size}",
+      sec1Title: "① ビルド履歴サイズ推移（棒クリックで比較対象に選択）",
+      tabByChunk: "Chunk ID別",
+      tabByFolder: "フォルダ別",
+      tabByClass: "クラス別",
+      tabByContainer: "コンテナ種別",
+      tabFolderTree: "フォルダ階層 (折りたたみ)",
+      sec2Title: "② カテゴリ別・階層別の増減比較テーブル",
+      thCategory: "カテゴリ / パス / Chunk",
+      thBase: "比較元 (Base)",
+      thTarget: "比較先 (Target)",
+      thBaseShort: "比較元",
+      thTargetShort: "比較先",
+      thDiff: "増減 (Diff)",
+      thDiffPct: "増減率",
+      thFilter: "詳細絞込",
+      btnFilter: "絞込",
+      sec3Title: "③ アセット・ファイル単位の増減ドリルダウン",
+      optAllChunks: "すべてのChunk",
+      optDiffAll: "すべての変更・上位アセット",
+      optDiffInc: "増加・新規追加のみ (+)",
+      optDiffDec: "減少・削除のみ (-)",
+      searchPlaceholder: "パスまたはクラス名で検索...",
+      thAssetPath: "パッケージパス / ファイル",
+      thClass: "クラス",
+      thChunk: "Chunk",
+      thCopy: "コピー",
+      btnCopy: "Copy",
+      btnCopied: "OK!",
+      others: "その他",
+      total: "合計",
+      filterType_folder: "サブフォルダ",
+      filterType_parentFolder: "フォルダ",
+      filterType_cls: "クラス",
+      filterType_chunk: "Chunk",
+      errDetailMissing: "詳細データ ({file}) が見つかりません。",
+      emptyFilterMatch: "条件に一致するアセットはありません（注: detail_*.js には全 {total} 件中の上位 {cap} 件のみ収録）。",
+      emptyModeHistory: "[{mode}] の履歴データはまだ記録されていません。",
+      btnFiltered: "絞込中 ✓",
+      drillMatchCount: "(上位 {cap} 件中 {matched} 件一致 / {shown} 件表示)"
+    },
+    zh: {
+      pageTitle: "WCW Package Size Tracker — 查看器 v{ver}",
+      modeAll: "全部",
+      modePreCook: "Pre-Cook预估",
+      modeCooked: "实际Cook",
+      tagPreCook: "EST",
+      tagCooked: "COOK",
+      crossModeWarn: "提示: 正在跨模式对比 (Pre-Cook预估 vs 实际Cook)",
+      baseLabel: "基准版本 (Base):",
+      targetLabel: "目标版本 (Target):",
+      badgeRealData: "已加载实测数据 ({count} 个构建)",
+      badgeDemo: "演示模式 (未找到 manifest_summary.js)",
+      demoSourceMode: "演示回退数据 (未检测到 manifest_summary.js)",
+      kpiTotalLabel: "目标包体总大小 (Staged / Effective)",
+      kpiDeltaLabel: "较基准版本变化",
+      kpiDeltaSub: "基准: {base} → 目标: {target}",
+      kpiReqChunksLabel: "首包必需分块总计 (Initial Required)",
+      btnReqSelect: "选择分块 ▾",
+      btnReqReset: "恢复默认",
+      kpiReqSub: "变化: {diff} | Chunk 0: {c0} ({req}/{total} 项)",
+      kpiReqBudgetSub: "预算占用: {pct}% / {budget} | 变化: {diff}",
+      kpiChunk0Label: "Chunk 0 (首包 / 主分块)",
+      kpiChunkCount: "检测到分块数: {count}",
+      kpiAssetsLabel: "统计资产与文件数",
+      kpiCookedRaw: "未压缩/Cook原始总计: {size}",
+      sec1Title: "① 构建包体大小趋势（点击柱状图选择对比目标）",
+      tabByChunk: "按 Chunk ID",
+      tabByFolder: "按文件夹",
+      tabByClass: "按类型",
+      tabByContainer: "按容器",
+      tabFolderTree: "文件夹层级 (可折叠)",
+      sec2Title: "② 分类与目录层级差异对比表",
+      thCategory: "分类 / 路径 / Chunk",
+      thBase: "基准 (Base)",
+      thTarget: "目标 (Target)",
+      thBaseShort: "基准",
+      thTargetShort: "目标",
+      thDiff: "变化量 (Diff)",
+      thDiffPct: "变化率",
+      thFilter: "明细筛选",
+      btnFilter: "筛选",
+      sec3Title: "③ 资产与文件级明细下钻对比",
+      optAllChunks: "全部 Chunk",
+      optDiffAll: "全部变更与头部资产",
+      optDiffInc: "仅新增 / 增大 (+)",
+      optDiffDec: "仅移除 / 减小 (-)",
+      searchPlaceholder: "搜索路径或类型名...",
+      thAssetPath: "包路径 / 文件",
+      thClass: "类型",
+      thChunk: "Chunk",
+      thCopy: "复制",
+      btnCopy: "Copy",
+      btnCopied: "已复制!",
+      others: "其他",
+      total: "总计",
+      filterType_folder: "子文件夹",
+      filterType_parentFolder: "文件夹",
+      filterType_cls: "类型",
+      filterType_chunk: "Chunk",
+      errDetailMissing: "未找到明细数据文件 ({file})。",
+      emptyFilterMatch: "没有符合筛选条件的资产（注：detail_*.js 仅包含全部 {total} 项中的前 {cap} 项）。",
+      emptyModeHistory: "尚无 [{mode}] 模式的构建记录。",
+      btnFiltered: "已筛选 ✓",
+      drillMatchCount: "(前 {cap} 项中匹配 {matched} 项 / 显示 {shown} 项)"
+    },
+    ko: {
+      pageTitle: "WCW Package Size Tracker — 뷰어 v{ver}",
+      modeAll: "전체",
+      modePreCook: "Pre-Cook 추정",
+      modeCooked: "실제 Cook",
+      tagPreCook: "EST",
+      tagCooked: "COOK",
+      crossModeWarn: "주의: 교차 모드 비교 중 (Pre-Cook 추정 vs 실제 Cook)",
+      baseLabel: "기준 빌드 (Base):",
+      targetLabel: "대상 빌드 (Target):",
+      badgeRealData: "실제 데이터 로드됨 ({count}개 빌드)",
+      badgeDemo: "데모 모드 (manifest_summary.js 없음)",
+      demoSourceMode: "데모 폴백 데이터 (manifest_summary.js 미검출)",
+      kpiTotalLabel: "대상 총 패키지 크기 (Staged / Effective)",
+      kpiDeltaLabel: "기준 대비 증감",
+      kpiDeltaSub: "기준: {base} → 대상: {target}",
+      kpiReqChunksLabel: "초기 필수 청크 합계 (Initial Required)",
+      btnReqSelect: "청크 선택 ▾",
+      btnReqReset: "기본값 복원",
+      kpiReqSub: "증감: {diff} | Chunk 0: {c0} ({req}/{total}종)",
+      kpiReqBudgetSub: "예산 사용률: {pct}% / {budget} | 증감: {diff}",
+      kpiChunk0Label: "Chunk 0 (초기 배포 / 메인 청크)",
+      kpiChunkCount: "검출된 청크 구분: {count}종",
+      kpiAssetsLabel: "집계 에셋 및 파일 수",
+      kpiCookedRaw: "비압축/Cook 원본 합계: {size}",
+      sec1Title: "① 빌드 히스토리 크기 추이 (막대 클릭 시 비교 대상 선택)",
+      tabByChunk: "Chunk ID별",
+      tabByFolder: "폴더별",
+      tabByClass: "클래스별",
+      tabByContainer: "컨테이너별",
+      tabFolderTree: "폴더 계층 (접기/펼치기)",
+      sec2Title: "② 카테고리 및 계층별 증감 비교표",
+      thCategory: "카테고리 / 경로 / Chunk",
+      thBase: "기준 (Base)",
+      thTarget: "대상 (Target)",
+      thBaseShort: "기준",
+      thTargetShort: "대상",
+      thDiff: "증감 (Diff)",
+      thDiffPct: "증감률",
+      thFilter: "상세 필터",
+      btnFilter: "필터",
+      sec3Title: "③ 에셋 및 파일 단위 상세 비교",
+      optAllChunks: "모든 Chunk",
+      optDiffAll: "모든 변경 및 상위 에셋",
+      optDiffInc: "증가 / 신규 추가만 (+)",
+      optDiffDec: "감소 / 삭제만 (-)",
+      searchPlaceholder: "경로 또는 클래스명 검색...",
+      thAssetPath: "패키지 경로 / 파일",
+      thClass: "클래스",
+      thChunk: "Chunk",
+      thCopy: "복사",
+      btnCopy: "Copy",
+      btnCopied: "완료!",
+      others: "기타",
+      total: "합계",
+      filterType_folder: "하위 폴더",
+      filterType_parentFolder: "폴더",
+      filterType_cls: "클래스",
+      filterType_chunk: "Chunk",
+      errDetailMissing: "상세 데이터 ({file})를 찾을 수 없습니다.",
+      emptyFilterMatch: "조건에 일치하는 에셋이 없습니다 (참고: detail_*.js에는 전체 {total}개 중 상위 {cap}개만 포함).",
+      emptyModeHistory: "[{mode}] 모드의 기록이 아직 없습니다.",
+      btnFiltered: "필터 적용됨 ✓",
+      drillMatchCount: "(상위 {cap}개 중 {matched}개 일치 / {shown}개 표시)"
+    }
+  };
+
+  function normalizeLangCode(raw) {
+    if (!raw || typeof raw !== "string") return "";
+    const s = raw.trim().toLowerCase();
+    if (s.startsWith("ja") || s === "jp") return "ja";
+    if (s.startsWith("zh")) return "zh";
+    if (s.startsWith("ko") || s === "kr") return "ko";
+    if (s.startsWith("en")) return "en";
+    return "";
+  }
+
+  function detectInitialLanguage() {
+    // 1. URL query parameter (?lang=en|ja|zh|ko)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = normalizeLangCode(params.get("lang"));
+      if (qLang && I18N[qLang]) return qLang;
+    } catch (_) {}
+
+    // 2. User preference saved in localStorage
+    try {
+      const saved = normalizeLangCode(localStorage.getItem("wcw_pkg_size_lang"));
+      if (saved && I18N[saved]) return saved;
+    } catch (_) {}
+
+    // 3. ProjectSettings / Commandlet exported default (window.WCW_VIEWER_CONFIG.defaultLang)
+    if (window.WCW_VIEWER_CONFIG && window.WCW_VIEWER_CONFIG.defaultLang && window.WCW_VIEWER_CONFIG.defaultLang !== "auto") {
+      const cfgLang = normalizeLangCode(window.WCW_VIEWER_CONFIG.defaultLang);
+      if (cfgLang && I18N[cfgLang]) return cfgLang;
+    }
+
+    // 4. Browser navigator.language
+    const navLang = normalizeLangCode(navigator.language || (navigator.languages && navigator.languages[0]) || "");
+    if (navLang && I18N[navLang]) return navLang;
+
+    return "en";
+  }
+
+  let currentLang = detectInitialLanguage();
+
+  function t(key, vars) {
+    const dict = I18N[currentLang] || I18N.en;
+    let str = (dict[key] !== undefined) ? dict[key] : (I18N.en[key] || key);
+    if (vars) {
+      Object.keys(vars).forEach(k => {
+        str = str.replace(new RegExp("\\{" + k + "\\}", "g"), vars[k]);
+      });
+    }
+    return str;
+  }
+
+  const PALETTE = [
+    "#4da3ff", "#38d399", "#ffb84d", "#ff6b8b", "#a97aff",
+    "#39c5bb", "#f28b50", "#82c91e", "#5c7cfa", "#adb5bd"
+  ];
+
+  const DEMO_HISTORY = [
+    {
+      buildId: "CL10490", cl: "10490", date: "2026-12-15 04:15", platform: "Windows",
+      isDemo: true,
+      totalStagedBytes: 8450000000, totalCookedBytes: 12800000000, assetCount: 4120,
+      detailFile: "",
+      byContainer: { "IoStore (.ucas/.utoc)": 7200000000, "Movies": 850000000, "Shaders": 280000000, "Binaries / Executables": 120000000 },
+      byChunk: { "Chunk 0": 5100000000, "Chunk 1": 2020000000, "Global": 80000000, "Non-Pak (Movies)": 850000000, "Non-Pak (Shaders)": 280000000, "Non-Pak (Binaries)": 120000000 },
+      byClass: { "Texture2D": 4800000000, "StaticMesh": 1450000000, "Movies": 850000000, "SoundWave": 620000000, "SkeletalMesh": 450000000, "Shaders": 280000000 },
+      byParentFolder: { "/Game/Environment": 3900000000, "/Game/Characters": 2100000000, "/Staged": 1130000000, "/Game/Audio": 620000000, "/Game/UI": 420000000 },
+      byFolder: { "/Game/Environment/Biome_Ruins": 2300000000, "/Game/Environment/Props": 1600000000, "/Game/Characters/Hero": 1200000000, "/Game/Characters/Monsters": 900000000, "/Staged/Movies": 850000000, "/Game/Audio/BGM": 620000000, "/Game/UI/Textures": 420000000, "/Staged/Shaders": 280000000 }
+    },
+    {
+      buildId: "CL10525", cl: "10525", date: "2026-12-16 04:15", platform: "Windows",
+      isDemo: true,
+      totalStagedBytes: 8590000000, totalCookedBytes: 13010000000, assetCount: 4165,
+      detailFile: "",
+      byContainer: { "IoStore (.ucas/.utoc)": 7330000000, "Movies": 850000000, "Shaders": 290000000, "Binaries / Executables": 120000000 },
+      byChunk: { "Chunk 0": 5150000000, "Chunk 1": 2100000000, "Global": 80000000, "Non-Pak (Movies)": 850000000, "Non-Pak (Shaders)": 290000000, "Non-Pak (Binaries)": 120000000 },
+      byClass: { "Texture2D": 4910000000, "StaticMesh": 1470000000, "Movies": 850000000, "SoundWave": 620000000, "SkeletalMesh": 450000000, "Shaders": 290000000 },
+      byParentFolder: { "/Game/Environment": 4010000000, "/Game/Characters": 2120000000, "/Staged": 1140000000, "/Game/Audio": 620000000, "/Game/UI": 420000000 },
+      byFolder: { "/Game/Environment/Biome_Ruins": 2410000000, "/Game/Environment/Props": 1600000000, "/Game/Characters/Hero": 1200000000, "/Game/Characters/Monsters": 920000000, "/Staged/Movies": 850000000, "/Game/Audio/BGM": 620000000, "/Game/UI/Textures": 420000000, "/Staged/Shaders": 290000000 }
+    },
+    {
+      buildId: "CL10588", cl: "10588", date: "2026-12-18 04:15", platform: "Windows",
+      isDemo: true,
+      totalStagedBytes: 9420000000, totalCookedBytes: 14150000000, assetCount: 4210,
+      detailFile: "",
+      byContainer: { "IoStore (.ucas/.utoc)": 7810000000, "Movies": 1180000000, "Shaders": 310000000, "Binaries / Executables": 120000000 },
+      byChunk: { "Chunk 0": 5480000000, "Chunk 1": 2245000000, "Global": 85000000, "Non-Pak (Movies)": 1180000000, "Non-Pak (Shaders)": 310000000, "Non-Pak (Binaries)": 120000000 },
+      byClass: { "Texture2D": 5320000000, "StaticMesh": 1520000000, "Movies": 1180000000, "SoundWave": 620000000, "SkeletalMesh": 470000000, "Shaders": 310000000 },
+      byParentFolder: { "/Game/Environment": 4380000000, "/Game/Characters": 2210000000, "/Staged": 1490000000, "/Game/Audio": 620000000, "/Game/UI": 440000000 },
+      byFolder: { "/Game/Environment/Biome_Ruins": 2740000000, "/Game/Environment/Props": 1640000000, "/Game/Characters/Hero": 1200000000, "/Game/Characters/Monsters": 1010000000, "/Staged/Movies": 1180000000, "/Game/Audio/BGM": 620000000, "/Game/UI/Textures": 440000000, "/Staged/Shaders": 310000000 }
+    }
+  ];
+
+  const DEMO_DETAILS = {
+    "CL10525": {
+      assets: [
+        { path: "/Staged/Movies/Opening_1080p.bk2", cls: "Movies", folder: "/Staged/Movies", parentFolder: "/Staged", chunk: "Non-Pak (Movies)", bytes: 420000000 },
+        { path: "/Game/Environment/Biome_Ruins/T_Ruins_Cliff_BC", cls: "Texture2D", folder: "/Game/Environment/Biome_Ruins", parentFolder: "/Game/Environment", chunk: "Chunk 0", bytes: 44000000 },
+        { path: "/Game/Characters/Monsters/SK_BossGolem", cls: "SkeletalMesh", folder: "/Game/Characters/Monsters", parentFolder: "/Game/Characters", chunk: "Chunk 1", bytes: 68000000 }
+      ]
+    },
+    "CL10588": {
+      assets: [
+        { path: "/Staged/Movies/Opening_1080p.bk2", cls: "Movies", folder: "/Staged/Movies", parentFolder: "/Staged", chunk: "Non-Pak (Movies)", bytes: 420000000 },
+        { path: "/Staged/Movies/Ending_4K_Uncompressed.bk2", cls: "Movies", folder: "/Staged/Movies", parentFolder: "/Staged", chunk: "Non-Pak (Movies)", bytes: 330000000 },
+        { path: "/Game/Environment/Biome_Ruins/T_Ruins_MegaAtlas_8K", cls: "Texture2D", folder: "/Game/Environment/Biome_Ruins", parentFolder: "/Game/Environment", chunk: "Chunk 0", bytes: 178000000 },
+        { path: "/Game/Environment/Biome_Ruins/T_Ruins_Cliff_BC", cls: "Texture2D", folder: "/Game/Environment/Biome_Ruins", parentFolder: "/Game/Environment", chunk: "Chunk 0", bytes: 88000000 },
+        { path: "/Game/Characters/Monsters/SK_BossGolem", cls: "SkeletalMesh", folder: "/Game/Characters/Monsters", parentFolder: "/Game/Characters", chunk: "Chunk 1", bytes: 95000000 }
+      ]
+    }
+  };
+
+  const isRealData = Array.isArray(window.COOK_HISTORY) && window.COOK_HISTORY.length > 0;
+  const rawHistoryList = isRealData ? window.COOK_HISTORY : DEMO_HISTORY;
+  window.COOK_DETAILS = window.COOK_DETAILS || (isRealData ? {} : DEMO_DETAILS);
+
+  function inferMeasureMode(entry) {
+    if (!entry) return "cooked";
+    if (entry.measureMode === "precook" || entry.measureMode === "cooked") return entry.measureMode;
+    const modeStr = String(entry.sourceMode || "").toLowerCase();
+    const idStr = String(entry.buildId || "").toLowerCase();
+    if (modeStr.includes("pre-cook") || modeStr.includes("precook") || idStr.startsWith("precook_est")) {
+      return "precook";
+    }
+    return "cooked";
+  }
+
+  const historyList = rawHistoryList.map(h => Object.assign({}, h, {
+    _mode: inferMeasureMode(h),
+    _rawIdx: 0
+  }));
+  historyList.forEach((h, i) => { h._rawIdx = i; });
+
+  function getFilteredHistory() {
+    if (state.measureMode === "all") return historyList;
+    return historyList.filter(h => h._mode === state.measureMode);
+  }
+
+  function currentModeDisplayName() {
+    if (state.measureMode === "precook") return t("modePreCook");
+    if (state.measureMode === "cooked") return t("modeCooked");
+    return t("modeAll");
+  }
+
+  function formatModeTag(entry) {
+    return entry && entry._mode === "precook" ? t("tagPreCook") : t("tagCooked");
+  }
+
+  function pickDefaultPair(list) {
+    if (!Array.isArray(list) || list.length === 0) return { baseIdx: 0, targetIdx: 0 };
+    const targetIdx = list.length - 1;
+    const targetMode = list[targetIdx]._mode;
+    let baseIdx = Math.max(0, targetIdx - 1);
+    for (let i = targetIdx - 1; i >= 0; i--) {
+      if (list[i]._mode === targetMode) {
+        baseIdx = i;
+        break;
+      }
+    }
+    return { baseIdx, targetIdx };
+  }
+
+  const initialPair = pickDefaultPair(historyList);
+
+  const DEFAULT_REQ_CHUNKS = (window.WCW_VIEWER_CONFIG && Array.isArray(window.WCW_VIEWER_CONFIG.initialRequiredChunks) && window.WCW_VIEWER_CONFIG.initialRequiredChunks.length > 0)
+    ? window.WCW_VIEWER_CONFIG.initialRequiredChunks
+    : ["Global", "Chunk 0", "Non-Pak (Shaders)", "Non-Pak (Binaries)"];
+
+  const CONFIG_BUDGET_BYTES = (window.WCW_VIEWER_CONFIG && Number(window.WCW_VIEWER_CONFIG.initialRequiredBudgetBytes) > 0)
+    ? Number(window.WCW_VIEWER_CONFIG.initialRequiredBudgetBytes)
+    : 0;
+
+  function loadSavedReqChunks() {
+    try {
+      const raw = localStorage.getItem("wcw_pkg_req_chunks");
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+    } catch (_) {}
+    return [...DEFAULT_REQ_CHUNKS];
+  }
+
+  let state = {
+    measureMode: "all",
+    baseIdx: initialPair.baseIdx,
+    targetIdx: initialPair.targetIdx,
+    chartAxis: "byChunk",
+    tableAxis: "folderTree",
+    expandedParents: new Set(),
+    drillFilter: null,
+    hitColumns: [],
+    reqChunks: loadSavedReqChunks()
+  };
+
+  function getChunk0BytesFromMap(chunks) {
+    if (!chunks) return 0;
+    let c0 = chunks["Chunk 0"] || 0;
+    if (c0 <= 0) {
+      const mainKey = Object.keys(chunks).find(k => k !== "Global" && !k.startsWith("Non-Pak") && !k.includes("Optional") && !k.startsWith("Chunk "));
+      if (mainKey) c0 = chunks[mainKey] || 0;
+    }
+    return c0;
+  }
+
+  function sumRequiredChunks(entry, activeReqList) {
+    if (!entry) return { sum: 0, matchedCount: 0 };
+    const chunks = entry.byChunk || {};
+    const lowerSet = new Set(activeReqList.map(s => String(s).toLowerCase()));
+    let sum = 0;
+    let matchedCount = 0;
+    Object.entries(chunks).forEach(([k, v]) => {
+      if (lowerSet.has(k.toLowerCase())) {
+        sum += (v || 0);
+        matchedCount++;
+      }
+    });
+    // Fallback for legacy single-container entries without "Chunk 0" key
+    if (matchedCount === 0 && lowerSet.has("chunk 0")) {
+      const c0 = getChunk0BytesFromMap(chunks);
+      if (c0 > 0) { sum += c0; matchedCount = 1; }
+    }
+    return { sum, matchedCount };
+  }
+
+  function renderReqChunksPopover() {
+    const pop = document.getElementById("reqChunksPopover");
+    const activeList = getFilteredHistory();
+    const target = activeList[state.targetIdx] || activeList[activeList.length - 1];
+    const base = activeList[state.baseIdx] || activeList[0];
+    const allChunkKeys = Array.from(new Set([
+      ...DEFAULT_REQ_CHUNKS,
+      ...Object.keys((target && target.byChunk) || {}),
+      ...Object.keys((base && base.byChunk) || {})
+    ]));
+
+    const lowerActive = new Set(state.reqChunks.map(s => String(s).toLowerCase()));
+    const tChunks = (target && target.byChunk) || {};
+
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #263246;">
+      <strong style="font-size:11px;">${t("kpiReqChunksLabel")}</strong>
+      <button class="btn-sm" id="resetReqChunksBtn" style="padding:1px 6px;font-size:10px;">${t("btnReqReset")}</button>
+    </div>`;
+
+    allChunkKeys.forEach(k => {
+      const checked = lowerActive.has(k.toLowerCase()) ? "checked" : "";
+      const sizeStr = tChunks[k] ? fmtBytes(tChunks[k], false) : "0 B";
+      html += `<label class="chunk-check-item">
+        <span><input type="checkbox" data-reqchunk="${k}" ${checked} /> ${k}</span>
+        <span style="color:#8d9ab0;">${sizeStr}</span>
+      </label>`;
+    });
+
+    pop.innerHTML = html;
+
+    const resetBtn = document.getElementById("resetReqChunksBtn");
+    if (resetBtn) {
+      resetBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        state.reqChunks = [...DEFAULT_REQ_CHUNKS];
+        try { localStorage.removeItem("wcw_pkg_req_chunks"); } catch (_) {}
+        renderReqChunksPopover();
+        updateKpis();
+      };
+    }
+
+    pop.querySelectorAll("input[data-reqchunk]").forEach(cb => {
+      cb.onchange = () => {
+        const picked = [];
+        pop.querySelectorAll("input[data-reqchunk]:checked").forEach(el => {
+          picked.push(el.getAttribute("data-reqchunk"));
+        });
+        state.reqChunks = picked;
+        try { localStorage.setItem("wcw_pkg_req_chunks", JSON.stringify(picked)); } catch (_) {}
+        updateKpis();
+      };
+    });
+  }
+
+  const RAW_STAMPED_VER = "__WCW_PLUGIN_VERSION__";
+  const PLUGIN_VERSION = (window.WCW_VIEWER_CONFIG && window.WCW_VIEWER_CONFIG.pluginVersion)
+    ? String(window.WCW_VIEWER_CONFIG.pluginVersion)
+    : (RAW_STAMPED_VER.indexOf("__WCW_") === 0 ? "0.1.0" : RAW_STAMPED_VER);
+
+  function applyStaticTranslations() {
+    document.documentElement.lang = currentLang;
+    document.title = t("pageTitle", { ver: PLUGIN_VERSION });
+    const verBadge = document.getElementById("pluginVersionBadge");
+    if (verBadge) verBadge.textContent = "v" + PLUGIN_VERSION;
+
+    const badgeEl = document.getElementById("dataSourceBadge");
+    if (isRealData) {
+      badgeEl.textContent = t("badgeRealData", { count: historyList.length });
+      badgeEl.classList.remove("demo");
+    } else {
+      badgeEl.textContent = t("badgeDemo");
+      badgeEl.classList.add("demo");
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      if (key) el.textContent = t(key);
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (key) el.setAttribute("placeholder", t(key));
+    });
+  }
+
+  function fmtBytes(bytes, showSign) {
+    if (bytes === 0) return showSign ? "±0 B" : "0 B";
+    const sign = bytes < 0 ? "-" : (showSign ? "+" : "");
+    const abs = Math.abs(bytes);
+    if (abs >= 1073741824) return sign + (abs / 1073741824).toFixed(2) + " GB";
+    if (abs >= 1048576) return sign + (abs / 1048576).toFixed(1) + " MB";
+    if (abs >= 1024) return sign + (abs / 1024).toFixed(1) + " KB";
+    return sign + abs + " B";
+  }
+
+  function diffClass(delta) {
+    if (delta > 0) return "inc";
+    if (delta < 0) return "dec";
+    return "zero";
+  }
+
+  function loadDetailScript(entry) {
+    return new Promise((resolve) => {
+      if (!entry) return resolve(null);
+      if (window.COOK_DETAILS && window.COOK_DETAILS[entry.buildId]) {
+        return resolve(window.COOK_DETAILS[entry.buildId]);
+      }
+      if (!entry.detailFile) return resolve(null);
+
+      const s = document.createElement("script");
+      s.src = "./" + entry.detailFile;
+      s.onload = () => resolve((window.COOK_DETAILS && window.COOK_DETAILS[entry.buildId]) || null);
+      s.onerror = () => resolve(null);
+      document.body.appendChild(s);
+    });
+  }
+
+  function populateSelects() {
+    const baseSel = document.getElementById("baseSelect");
+    const targetSel = document.getElementById("targetSelect");
+    baseSel.innerHTML = "";
+    targetSel.innerHTML = "";
+
+    const activeList = getFilteredHistory();
+    if (activeList.length === 0) {
+      const emptyLabel = t("emptyModeHistory", { mode: currentModeDisplayName() });
+      baseSel.add(new Option(emptyLabel, 0, true, true));
+      targetSel.add(new Option(emptyLabel, 0, true, true));
+    } else {
+      if (state.targetIdx < 0 || state.targetIdx >= activeList.length) state.targetIdx = activeList.length - 1;
+      if (state.baseIdx < 0 || state.baseIdx >= activeList.length) state.baseIdx = Math.max(0, activeList.length - 1);
+      activeList.forEach((h, idx) => {
+        const label = `[${formatModeTag(h)}] ${h.buildId} (${h.date}) - ${fmtBytes(h.totalStagedBytes, false)}`;
+        baseSel.add(new Option(label, idx, false, idx === state.baseIdx));
+        targetSel.add(new Option(label, idx, false, idx === state.targetIdx));
+      });
+    }
+
+    baseSel.onchange = () => { state.baseIdx = Number(baseSel.value); refreshAll(); };
+    targetSel.onchange = () => { state.targetIdx = Number(targetSel.value); refreshAll(); };
+
+    const langSel = document.getElementById("langSelect");
+    langSel.value = currentLang;
+    langSel.onchange = () => {
+      const next = normalizeLangCode(langSel.value) || "en";
+      currentLang = next;
+      try { localStorage.setItem("wcw_pkg_size_lang", currentLang); } catch (_) {}
+      applyStaticTranslations();
+      refreshAll();
+    };
+  }
+
+  function updateKpis() {
+    const activeList = getFilteredHistory();
+    if (activeList.length === 0) {
+      const warnEl = document.getElementById("crossModeWarn");
+      if (warnEl) warnEl.style.display = "none";
+      document.getElementById("kpiTotal").textContent = "-";
+      document.getElementById("kpiSourceMode").textContent = t("emptyModeHistory", { mode: currentModeDisplayName() });
+      const deltaEl = document.getElementById("kpiDelta");
+      deltaEl.textContent = "-";
+      deltaEl.className = "kpi-val zero";
+      document.getElementById("kpiDeltaSub").textContent = "-";
+      document.getElementById("kpiChunk0").textContent = "-";
+      document.getElementById("kpiChunk0").className = "kpi-val";
+      document.getElementById("kpiChunkCount").textContent = "-";
+      document.getElementById("reqBudgetTrack").style.display = "none";
+      document.getElementById("kpiAssets").textContent = "-";
+      document.getElementById("kpiCookedRaw").textContent = "-";
+      return;
+    }
+    const base = activeList[state.baseIdx] || activeList[0];
+    const target = activeList[state.targetIdx] || activeList[activeList.length - 1];
+    const warnEl = document.getElementById("crossModeWarn");
+    if (warnEl) {
+      warnEl.style.display = (base && target && base._mode !== target._mode) ? "inline-flex" : "none";
+    }
+    const delta = (target.totalStagedBytes || 0) - (base.totalStagedBytes || 0);
+    const pct = base.totalStagedBytes > 0 ? ((delta / base.totalStagedBytes) * 100).toFixed(2) : "0.00";
+
+    document.getElementById("kpiTotal").textContent = fmtBytes(target.totalStagedBytes || 0, false);
+    const srcText = target.isDemo ? t("demoSourceMode") : (target.sourceMode || "-");
+    document.getElementById("kpiSourceMode").textContent = `${target.platform || "-"} | ${srcText}`;
+
+    const deltaEl = document.getElementById("kpiDelta");
+    deltaEl.textContent = `${fmtBytes(delta, true)} (${delta >= 0 ? "+" : ""}${pct}%)`;
+    deltaEl.className = "kpi-val " + diffClass(delta);
+    document.getElementById("kpiDeltaSub").textContent = t("kpiDeltaSub", { base: base.buildId, target: target.buildId });
+
+    const chunks = target.byChunk || {};
+    const chunk0Bytes = getChunk0BytesFromMap(chunks);
+    const targetReq = sumRequiredChunks(target, state.reqChunks);
+    const baseReq = sumRequiredChunks(base, state.reqChunks);
+    const reqDelta = targetReq.sum - baseReq.sum;
+
+    const kpiReqValEl = document.getElementById("kpiChunk0");
+    kpiReqValEl.textContent = targetReq.sum > 0 ? fmtBytes(targetReq.sum, false) : "-";
+
+    const trackEl = document.getElementById("reqBudgetTrack");
+    const fillEl = document.getElementById("reqBudgetFill");
+    if (CONFIG_BUDGET_BYTES > 0 && targetReq.sum > 0) {
+      const ratio = (targetReq.sum / CONFIG_BUDGET_BYTES) * 100;
+      const pctStr = ratio.toFixed(1);
+      kpiReqValEl.className = "kpi-val" + (ratio > 100 ? " inc" : (ratio >= 90 ? " warn-text" : ""));
+      document.getElementById("kpiChunkCount").textContent = t("kpiReqBudgetSub", {
+        pct: pctStr,
+        budget: fmtBytes(CONFIG_BUDGET_BYTES, false),
+        diff: fmtBytes(reqDelta, true)
+      });
+      trackEl.style.display = "block";
+      fillEl.style.width = Math.min(100, ratio).toFixed(1) + "%";
+      fillEl.style.background = ratio > 100 ? "var(--inc)" : (ratio >= 90 ? "var(--warn)" : "var(--accent)");
+    } else {
+      kpiReqValEl.className = "kpi-val";
+      document.getElementById("kpiChunkCount").textContent = t("kpiReqSub", {
+        diff: fmtBytes(reqDelta, true),
+        c0: chunk0Bytes > 0 ? fmtBytes(chunk0Bytes, false) : "-",
+        req: targetReq.matchedCount,
+        total: Object.keys(chunks).length
+      });
+      trackEl.style.display = "none";
+    }
+
+    document.getElementById("kpiAssets").textContent = (target.assetCount || 0).toLocaleString();
+    document.getElementById("kpiCookedRaw").textContent = t("kpiCookedRaw", { size: fmtBytes(target.totalCookedBytes || 0, false) });
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById("historyChart");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width;
+    const H = rect.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const activeList = getFilteredHistory();
+    if (activeList.length === 0) {
+      state.hitColumns = [];
+      document.getElementById("chartLegend").innerHTML = "";
+      ctx.fillStyle = "#8d9ab0";
+      ctx.font = "13px Segoe UI, Yu Gothic UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(t("emptyModeHistory", { mode: currentModeDisplayName() }), W * 0.5, H * 0.5);
+      return;
+    }
+    const axisKey = state.chartAxis;
+    const keyTotals = {};
+    activeList.forEach(h => {
+      const map = h[axisKey] || {};
+      Object.entries(map).forEach(([k, v]) => { keyTotals[k] = (keyTotals[k] || 0) + v; });
+    });
+
+    const sortedKeys = Object.keys(keyTotals).sort((a, b) => keyTotals[b] - keyTotals[a]);
+    const topKeys = sortedKeys.slice(0, 8);
+    const hasOther = sortedKeys.length > 8;
+    const othersKey = "__OTHERS__";
+    const seriesKeys = hasOther ? [...topKeys, othersKey] : topKeys;
+
+    const displaySeriesName = (k) => (k === othersKey ? t("others") : k);
+
+    const legendEl = document.getElementById("chartLegend");
+    legendEl.innerHTML = seriesKeys.map((k, i) =>
+      `<span class="legend-item"><span class="legend-swatch" style="background:${PALETTE[i % PALETTE.length]}"></span>${displaySeriesName(k)}</span>`
+    ).join("");
+
+    const padL = 68, padR = 20, padT = 16, padB = 34;
+    const plotW = Math.max(100, W - padL - padR);
+    const plotH = Math.max(80, H - padT - padB);
+
+    let maxTotal = 1;
+    const stackedData = activeList.map(h => {
+      const map = h[axisKey] || {};
+      const vals = {};
+      let sum = 0;
+      topKeys.forEach(k => { const v = map[k] || 0; vals[k] = v; sum += v; });
+      if (hasOther) {
+        let otherSum = 0;
+        Object.entries(map).forEach(([k, v]) => { if (!topKeys.includes(k)) otherSum += v; });
+        vals[othersKey] = otherSum;
+        sum += otherSum;
+      }
+      if (sum > maxTotal) maxTotal = sum;
+      return { entry: h, vals, sum };
+    });
+
+    ctx.strokeStyle = "#232c3d";
+    ctx.fillStyle = "#8d9ab0";
+    ctx.font = "11px Segoe UI, sans-serif";
+    ctx.textAlign = "right";
+    const gridSteps = 4;
+    for (let i = 0; i <= gridSteps; i++) {
+      const ratio = i / gridSteps;
+      const y = padT + plotH - ratio * plotH;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+      ctx.fillText(fmtBytes(maxTotal * ratio, false), padL - 8, y + 4);
+    }
+
+    const n = stackedData.length;
+    const slotW = plotW / Math.max(1, n);
+    const barW = Math.min(54, Math.max(10, slotW * 0.56));
+    state.hitColumns = [];
+
+    stackedData.forEach((d, idx) => {
+      const cx = padL + slotW * idx + slotW * 0.5;
+      const x = cx - barW * 0.5;
+      let yCursor = padT + plotH;
+
+      seriesKeys.forEach((k, sIdx) => {
+        const v = d.vals[k] || 0;
+        if (v <= 0) return;
+        const hPx = (v / maxTotal) * plotH;
+        ctx.fillStyle = PALETTE[sIdx % PALETTE.length];
+        ctx.fillRect(x, yCursor - hPx, barW, hPx);
+        yCursor -= hPx;
+      });
+
+      if (idx === state.targetIdx || idx === state.baseIdx) {
+        ctx.strokeStyle = idx === state.targetIdx ? "#ffffff" : "#ffb84d";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 2, yCursor - 2, barW + 4, (padT + plotH - yCursor) + 4);
+        ctx.lineWidth = 1;
+      }
+
+      ctx.fillStyle = idx === state.targetIdx ? "#ffffff" : "#8d9ab0";
+      ctx.textAlign = "center";
+      const shortLabel = d.entry.buildId.length > 12 ? d.entry.buildId.slice(0, 12) : d.entry.buildId;
+      ctx.fillText(shortLabel, cx, padT + plotH + 18);
+
+      state.hitColumns.push({
+        idx, x1: cx - slotW * 0.5, x2: cx + slotW * 0.5,
+        data: d, seriesKeys, othersKey
+      });
+    });
+  }
+
+  function setupChartInteractions() {
+    const canvas = document.getElementById("historyChart");
+    const tooltip = document.getElementById("chartTooltip");
+
+    canvas.addEventListener("mousemove", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const hit = state.hitColumns.find(c => mx >= c.x1 && mx <= c.x2);
+      if (!hit) {
+        tooltip.style.display = "none";
+        return;
+      }
+      const e = hit.data.entry;
+      let html = `<div style="font-weight:700;margin-bottom:4px;">[${formatModeTag(e)}] ${e.buildId} (${e.date})</div>`;
+      html += `<div style="color:#4da3ff;margin-bottom:6px;">${t("total")}: ${fmtBytes(e.totalStagedBytes, false)}</div>`;
+      hit.seriesKeys.forEach((k, i) => {
+        const v = hit.data.vals[k] || 0;
+        if (v > 0) {
+          const disp = (k === hit.othersKey) ? t("others") : k;
+          html += `<div style="display:flex;justify-content:space-between;gap:12px;">
+            <span><span style="color:${PALETTE[i % PALETTE.length]}">■</span> ${disp}</span>
+            <span>${fmtBytes(v, false)}</span>
+          </div>`;
+        }
+      });
+      tooltip.innerHTML = html;
+      tooltip.style.display = "block";
+      tooltip.style.left = Math.min(window.innerWidth - 250, ev.clientX + 14) + "px";
+      tooltip.style.top = (ev.clientY + 14) + "px";
+    });
+
+    canvas.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+
+    canvas.addEventListener("click", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const hit = state.hitColumns.find(c => mx >= c.x1 && mx <= c.x2);
+      if (!hit) return;
+      state.targetIdx = hit.idx;
+      state.baseIdx = Math.max(0, hit.idx - 1);
+      populateSelects();
+      refreshAll();
+    });
+
+    window.addEventListener("resize", () => drawChart());
+  }
+
+  function isDrillActive(type, val) {
+    return !!(state.drillFilter && state.drillFilter.type === type && state.drillFilter.value === val);
+  }
+
+  function renderSummaryTable() {
+    const activeList = getFilteredHistory();
+    const tbody = document.getElementById("summaryTableBody");
+    tbody.innerHTML = "";
+    if (activeList.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:#8d9ab0;text-align:center;padding:18px;">${t("emptyModeHistory", { mode: currentModeDisplayName() })}</td></tr>`;
+      return;
+    }
+
+    const base = activeList[state.baseIdx] || activeList[0];
+    const target = activeList[state.targetIdx] || activeList[activeList.length - 1];
+    const filterBtnLabel = t("btnFilter");
+    const filteredBtnLabel = t("btnFiltered");
+
+    const makeFilterBtn = (fType, fVal) => {
+      if (!fType) return "-";
+      const active = isDrillActive(fType, fVal);
+      const cls = active ? "btn-sm active-filter" : "btn-sm";
+      const lbl = active ? filteredBtnLabel : filterBtnLabel;
+      return `<button class="${cls}" data-ftype="${fType}" data-fval="${fVal}">${lbl}</button>`;
+    };
+
+    if (state.tableAxis === "folderTree") {
+      const baseParents = base.byParentFolder || {};
+      const targetParents = target.byParentFolder || {};
+      const baseSubs = base.byFolder || {};
+      const targetSubs = target.byFolder || {};
+
+      const allParents = Array.from(new Set([...Object.keys(baseParents), ...Object.keys(targetParents)]));
+      allParents.sort((a, b) => Math.abs((targetParents[b] || 0) - (baseParents[b] || 0)) - Math.abs((targetParents[a] || 0) - (baseParents[a] || 0)) || (targetParents[b] || 0) - (targetParents[a] || 0));
+
+      allParents.forEach(pKey => {
+        const bVal = baseParents[pKey] || 0;
+        const tVal = targetParents[pKey] || 0;
+        const diff = tVal - bVal;
+        const pct = bVal > 0 ? ((diff / bVal) * 100).toFixed(1) + "%" : (tVal > 0 ? "NEW" : "0.0%");
+        const expanded = state.expandedParents.has(pKey);
+
+        const childKeys = Array.from(new Set([...Object.keys(baseSubs), ...Object.keys(targetSubs)]))
+          .filter(k => k === pKey || k.startsWith(pKey + "/"));
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono"><span class="toggle-caret" data-parent="${pKey}">${expanded ? "▼" : "▶"}</span><strong>${pKey}</strong></td>
+          <td class="num">${fmtBytes(bVal, false)}</td>
+          <td class="num">${fmtBytes(tVal, false)}</td>
+          <td class="num ${diffClass(diff)}">${fmtBytes(diff, true)}</td>
+          <td class="num ${diffClass(diff)}">${pct}</td>
+          <td style="text-align:center;">${makeFilterBtn("parentFolder", pKey)}</td>
+        `;
+        tbody.appendChild(tr);
+
+        if (expanded) {
+          childKeys.sort((a, b) => Math.abs((targetSubs[b] || 0) - (baseSubs[b] || 0)) - Math.abs((targetSubs[a] || 0) - (baseSubs[a] || 0)) || (targetSubs[b] || 0) - (targetSubs[a] || 0));
+          childKeys.forEach(cKey => {
+            const cb = baseSubs[cKey] || 0;
+            const ct = targetSubs[cKey] || 0;
+            const cd = ct - cb;
+            const cp = cb > 0 ? ((cd / cb) * 100).toFixed(1) + "%" : (ct > 0 ? "NEW" : "0.0%");
+            const subTr = document.createElement("tr");
+            subTr.className = "sub-row";
+            subTr.innerHTML = `
+              <td class="mono" style="padding-left:28px;">└ ${cKey}</td>
+              <td class="num">${fmtBytes(cb, false)}</td>
+              <td class="num">${fmtBytes(ct, false)}</td>
+              <td class="num ${diffClass(cd)}">${fmtBytes(cd, true)}</td>
+              <td class="num ${diffClass(cd)}">${cp}</td>
+              <td style="text-align:center;">${makeFilterBtn("folder", cKey)}</td>
+            `;
+            tbody.appendChild(subTr);
+          });
+        }
+      });
+    } else {
+      const mapKey = state.tableAxis;
+      const bMap = base[mapKey] || {};
+      const tMap = target[mapKey] || {};
+      const keys = Array.from(new Set([...Object.keys(bMap), ...Object.keys(tMap)]));
+      keys.sort((a, b) => (tMap[b] || 0) - (tMap[a] || 0));
+
+      const fType = mapKey === "byChunk" ? "chunk" : (mapKey === "byClass" ? "cls" : "");
+      keys.forEach(k => {
+        const bVal = bMap[k] || 0;
+        const tVal = tMap[k] || 0;
+        const diff = tVal - bVal;
+        const pct = bVal > 0 ? ((diff / bVal) * 100).toFixed(1) + "%" : (tVal > 0 ? "NEW" : "0.0%");
+        const btnHtml = makeFilterBtn(fType, k);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono"><strong>${k}</strong></td>
+          <td class="num">${fmtBytes(bVal, false)}</td>
+          <td class="num">${fmtBytes(tVal, false)}</td>
+          <td class="num ${diffClass(diff)}">${fmtBytes(diff, true)}</td>
+          <td class="num ${diffClass(diff)}">${pct}</td>
+          <td style="text-align:center;">${btnHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    tbody.querySelectorAll(".toggle-caret").forEach(el => {
+      el.onclick = () => {
+        const p = el.getAttribute("data-parent");
+        if (state.expandedParents.has(p)) state.expandedParents.delete(p);
+        else state.expandedParents.add(p);
+        renderSummaryTable();
+      };
+    });
+
+    tbody.querySelectorAll("button[data-ftype]").forEach(btn => {
+      btn.onclick = () => {
+        const fType = btn.getAttribute("data-ftype");
+        const fVal = btn.getAttribute("data-fval");
+        if (isDrillActive(fType, fVal)) {
+          state.drillFilter = null;
+        } else {
+          state.drillFilter = { type: fType, value: fVal };
+        }
+        renderSummaryTable();
+        renderAssetDiffTable(true);
+      };
+    });
+  }
+
+  async function renderAssetDiffTable(scrollToSection) {
+    const activeList = getFilteredHistory();
+    const filterPillWrap = document.getElementById("activeFilterContainer");
+    const tbody = document.getElementById("assetTableBody");
+
+    if (activeList.length === 0) {
+      filterPillWrap.innerHTML = "";
+      tbody.innerHTML = `<tr><td colspan="7" style="color:#8d9ab0;text-align:center;padding:18px;">${t("emptyModeHistory", { mode: currentModeDisplayName() })}</td></tr>`;
+      return;
+    }
+
+    const baseEntry = activeList[state.baseIdx] || activeList[0];
+    const targetEntry = activeList[state.targetIdx] || activeList[activeList.length - 1];
+
+    const [baseDetail, targetDetail] = await Promise.all([
+      loadDetailScript(baseEntry),
+      loadDetailScript(targetEntry)
+    ]);
+
+    if (!targetDetail || !Array.isArray(targetDetail.assets)) {
+      filterPillWrap.innerHTML = "";
+      const missingMsg = t("errDetailMissing", { file: (targetEntry && targetEntry.detailFile) || "detail_*.js" });
+      tbody.innerHTML = `<tr><td colspan="7" style="color:#8d9ab0;text-align:center;padding:18px;">${missingMsg}</td></tr>`;
+      return;
+    }
+
+    const baseMap = new Map();
+    if (baseDetail && Array.isArray(baseDetail.assets)) {
+      baseDetail.assets.forEach(a => baseMap.set(a.path, a));
+    }
+
+    const merged = new Map();
+    const allChunks = new Set();
+
+    targetDetail.assets.forEach(tItem => {
+      const b = baseMap.get(tItem.path);
+      const bBytes = b ? b.bytes : 0;
+      const chunkName = tItem.chunk || "Chunk 0";
+      allChunks.add(chunkName);
+      merged.set(tItem.path, {
+        path: tItem.path,
+        cls: tItem.cls || "-",
+        folder: tItem.folder || "",
+        parentFolder: tItem.parentFolder || "",
+        chunk: chunkName,
+        baseBytes: bBytes,
+        targetBytes: tItem.bytes,
+        diff: tItem.bytes - bBytes
+      });
+    });
+
+    baseMap.forEach((b, path) => {
+      if (!merged.has(path)) {
+        const chunkName = b.chunk || "Chunk 0";
+        allChunks.add(chunkName);
+        merged.set(path, {
+          path: b.path,
+          cls: b.cls || "-",
+          folder: b.folder || "",
+          parentFolder: b.parentFolder || "",
+          chunk: chunkName,
+          baseBytes: b.bytes,
+          targetBytes: 0,
+          diff: -b.bytes
+        });
+      }
+    });
+
+    const chunkSel = document.getElementById("assetChunkFilter");
+    const prevChunkVal = chunkSel.value;
+    chunkSel.innerHTML = `<option value="">${t("optAllChunks")}</option>` +
+      Array.from(allChunks).sort().map(c => `<option value="${c}">${c}</option>`).join("");
+    if (Array.from(allChunks).includes(prevChunkVal)) {
+      chunkSel.value = prevChunkVal;
+    }
+
+    const diffMode = document.getElementById("assetDiffMode").value;
+    const query = document.getElementById("assetSearchInput").value.trim().toLowerCase();
+    const selectedChunk = chunkSel.value;
+
+    let rows = Array.from(merged.values()).filter(r => {
+      if (state.drillFilter) {
+        const f = state.drillFilter;
+        if (f.type === "folder" && r.folder !== f.value) return false;
+        if (f.type === "parentFolder" && r.parentFolder !== f.value) return false;
+        if (f.type === "cls" && r.cls !== f.value) return false;
+        if (f.type === "chunk" && r.chunk !== f.value) return false;
+      }
+      if (selectedChunk && r.chunk !== selectedChunk) return false;
+      if (diffMode === "inc" && r.diff <= 0) return false;
+      if (diffMode === "dec" && r.diff >= 0) return false;
+      if (query && !r.path.toLowerCase().includes(query) && !r.cls.toLowerCase().includes(query)) return false;
+      return true;
+    });
+
+    rows.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff) || b.targetBytes - a.targetBytes);
+    const displayRows = rows.slice(0, 300);
+    const capCount = targetDetail.assets.length;
+    const totalCount = targetDetail.totalAssetsCount || targetEntry.assetCount || capCount;
+
+    if (state.drillFilter) {
+      const typeLabel = t("filterType_" + state.drillFilter.type) || state.drillFilter.type;
+      const countNote = t("drillMatchCount", {
+        shown: displayRows.length.toLocaleString(),
+        matched: rows.length.toLocaleString(),
+        cap: capCount.toLocaleString()
+      });
+      filterPillWrap.innerHTML = `<span class="filter-pill">${typeLabel}: <strong>${state.drillFilter.value}</strong> <span style="opacity:0.8;">${countNote}</span> <button class="btn-sm" id="clearDrillBtn" style="padding:0 5px;">×</button></span>`;
+      document.getElementById("clearDrillBtn").onclick = () => {
+        state.drillFilter = null;
+        renderSummaryTable();
+        renderAssetDiffTable();
+      };
+    } else {
+      filterPillWrap.innerHTML = "";
+    }
+
+    if (scrollToSection && state.drillFilter) {
+      const sec3 = document.getElementById("sec3Panel");
+      if (sec3) sec3.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    if (displayRows.length === 0) {
+      const emptyMsg = t("emptyFilterMatch", {
+        cap: capCount.toLocaleString(),
+        total: Number(totalCount).toLocaleString()
+      });
+      tbody.innerHTML = `<tr><td colspan="7" style="color:#8d9ab0;text-align:center;padding:18px;">${emptyMsg}</td></tr>`;
+      return;
+    }
+
+    const copyLabel = t("btnCopy");
+    const copiedLabel = t("btnCopied");
+
+    tbody.innerHTML = displayRows.map(r => `
+      <tr>
+        <td class="mono" title="${r.path}">${r.path}</td>
+        <td>${r.cls}</td>
+        <td>${r.chunk}</td>
+        <td class="num">${fmtBytes(r.baseBytes, false)}</td>
+        <td class="num">${fmtBytes(r.targetBytes, false)}</td>
+        <td class="num ${diffClass(r.diff)}">${fmtBytes(r.diff, true)}</td>
+        <td style="text-align:center;"><button class="btn-sm copy-btn" data-copy="${r.path}">${copyLabel}</button></td>
+      </tr>
+    `).join("");
+
+    tbody.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.onclick = () => {
+        const text = btn.getAttribute("data-copy");
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        btn.textContent = copiedLabel;
+        setTimeout(() => { btn.textContent = copyLabel; }, 900);
+      };
+    });
+  }
+
+  function setupTabsAndFilters() {
+    document.querySelectorAll("#modeTabs .tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#modeTabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.measureMode = btn.getAttribute("data-mode") || "all";
+        const pair = pickDefaultPair(getFilteredHistory());
+        state.baseIdx = pair.baseIdx;
+        state.targetIdx = pair.targetIdx;
+        state.drillFilter = null;
+        populateSelects();
+        refreshAll();
+      };
+    });
+
+    document.querySelectorAll("#chartAxisTabs .tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#chartAxisTabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.chartAxis = btn.getAttribute("data-axis");
+        drawChart();
+      };
+    });
+
+    document.querySelectorAll("#tableAxisTabs .tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#tableAxisTabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tableAxis = btn.getAttribute("data-axis");
+        renderSummaryTable();
+      };
+    });
+
+    document.getElementById("assetDiffMode").onchange = () => renderAssetDiffTable();
+    document.getElementById("assetChunkFilter").onchange = () => renderAssetDiffTable();
+    document.getElementById("assetSearchInput").oninput = () => renderAssetDiffTable();
+
+    const reqBtn = document.getElementById("reqChunksToggleBtn");
+    const reqPop = document.getElementById("reqChunksPopover");
+    reqBtn.onclick = (ev) => {
+      ev.stopPropagation();
+      const willOpen = !reqPop.classList.contains("open");
+      if (willOpen) renderReqChunksPopover();
+      reqPop.classList.toggle("open", willOpen);
+    };
+    reqPop.onclick = (ev) => ev.stopPropagation();
+    document.addEventListener("click", () => reqPop.classList.remove("open"));
+  }
+
+  function refreshAll() {
+    updateKpis();
+    drawChart();
+    renderSummaryTable();
+    renderAssetDiffTable();
+  }
+
+  applyStaticTranslations();
+  populateSelects();
+  setupTabsAndFilters();
+  setupChartInteractions();
+  refreshAll();
+})();
+</script>
+</body>
+</html>

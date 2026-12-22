@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "WCW Package Size Tracker",
+	"Description": "Pre-Cook package size estimator and Post-Cook/IoStore CI size history tracker with standalone multi-language HTML viewer, AES .utoc support, and Chunk ID breakdown.",
+	"Category": "Optimization",
+	"CreatedBy": "WinterCrownWORKS",
+	"CreatedByURL": "https://winter-crown-works.com/",
+	"DocsURL": "https://github.com/yuukajii/UnrealWcwPackageSizeTracker",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "WcwPackageSizeTracker",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}
