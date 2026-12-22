@@ -1,4 +1,4 @@
-// Copyright (c) 2026 WinterCrownWORKS. All Rights Reserved.
+﻿// Copyright (c) 2026 WinterCrownWORKS. All Rights Reserved.
 
 #include "WcwPackageSizeLocalization.h"
 #include "WcwPackageSizeSettings.h"
@@ -171,21 +171,17 @@ FText FWcwPackageSizeLoc::FormatReportUpdatedToast(const FString& HtmlPath)
 	const FString Lang = ResolveEditorLangCode();
 	if (Lang == TEXT("ja"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] レポートを更新しました:
-%s"), *HtmlPath));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] レポートを更新しました:\n%s"), *HtmlPath));
 	}
 	if (Lang == TEXT("zh"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 报告已更新:
-%s"), *HtmlPath));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 报告已更新:\n%s"), *HtmlPath));
 	}
 	if (Lang == TEXT("ko"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 리포트 업데이트 완료:
-%s"), *HtmlPath));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 리포트 업데이트 완료:\n%s"), *HtmlPath));
 	}
-	return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] Report updated:
-%s"), *HtmlPath));
+	return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] Report updated:\n%s"), *HtmlPath));
 }
 
 FText FWcwPackageSizeLoc::FormatReportFailedToast(const FString& ErrorMsg)
@@ -193,21 +189,17 @@ FText FWcwPackageSizeLoc::FormatReportFailedToast(const FString& ErrorMsg)
 	const FString Lang = ResolveEditorLangCode();
 	if (Lang == TEXT("ja"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 集計失敗:
-%s"), *ErrorMsg));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 集計失敗:\n%s"), *ErrorMsg));
 	}
 	if (Lang == TEXT("zh"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 收集失败:
-%s"), *ErrorMsg));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 收集失败:\n%s"), *ErrorMsg));
 	}
 	if (Lang == TEXT("ko"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 집계 실패:
-%s"), *ErrorMsg));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 집계 실패:\n%s"), *ErrorMsg));
 	}
-	return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] Collection failed:
-%s"), *ErrorMsg));
+	return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] Collection failed:\n%s"), *ErrorMsg));
 }
 
 FText FWcwPackageSizeLoc::FormatViewerMissingToast(const FString& ExpectedHtmlPath)
@@ -215,19 +207,15 @@ FText FWcwPackageSizeLoc::FormatViewerMissingToast(const FString& ExpectedHtmlPa
 	const FString Lang = ResolveEditorLangCode();
 	if (Lang == TEXT("ja"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] index.html がまだ生成されていません:
-%s"), *ExpectedHtmlPath));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] index.html がまだ生成されていません:\n%s"), *ExpectedHtmlPath));
 	}
 	if (Lang == TEXT("zh"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 尚未生成 index.html:
-%s"), *ExpectedHtmlPath));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] 尚未生成 index.html:\n%s"), *ExpectedHtmlPath));
 	}
 	if (Lang == TEXT("ko"))
 	{
-		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] index.html이 아직 생성되지 않았습니다:
-%s"), *ExpectedHtmlPath));
+		return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] index.html이 아직 생성되지 않았습니다:\n%s"), *ExpectedHtmlPath));
 	}
-	return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] index.html not found yet:
-%s"), *ExpectedHtmlPath));
+	return FText::FromString(FString::Printf(TEXT("[WcwPackageSize] index.html not found yet:\n%s"), *ExpectedHtmlPath));
 }
